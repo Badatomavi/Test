@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AVATARVERSE — Cybernetic Identity Lab</title>
+<meta name="theme-color" content="#070812">
+<style>
+:root{--cyan:#50f5ff;--pink:#c15cff;--bg:#070812;--panel:rgba(15,18,35,.88);--muted:#8e9ab7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#171632 0%,#080914 48%,#05060c 100%);color:#eef5ff;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:linear-gradient(rgba(80,245,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(80,245,255,.15) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
+header{height:76px;padding:0 clamp(16px,4vw,54px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242743;background:#080a15cc;backdrop-filter:blur(16px);position:relative;z-index:2}
+.brand{font-weight:950;letter-spacing:.18em;font-size:19px}.brand b{color:var(--cyan);text-shadow:0 0 18px #50f5ff88}.subbrand{font-size:9px;letter-spacing:.28em;color:#8590ad;margin-top:4px}
+.status{font-size:10px;letter-spacing:.15em;color:#8fffd6;border:1px solid #286d66;padding:8px 11px;border-radius:30px}
+main{max-width:1440px;margin:auto;padding:28px clamp(14px,3vw,40px) 48px}
+.hero{display:flex;justify-content:space-between;align-items:end;margin-bottom:20px;gap:16px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.28em;font-weight:800}.hero h1{font-size:clamp(25px,4vw,42px);margin:7px 0 4px;letter-spacing:-.04em}.hero p{margin:0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px}
+.stage{height:min(70vh,690px);min-height:480px;position:relative;border:1px solid #292d4b;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 52%,#202047 0%,#0b0d1c 52%,#070812 100%);box-shadow:0 20px 80px #0008,inset 0 0 70px #3c2d6a22}
+#view{position:absolute;inset:0}#view canvas{width:100%;height:100%;display:block}
+.stage:after{content:"";position:absolute;inset:12px;border:1px solid #50f5ff20;border-radius:13px;pointer-events:none}
+.stage-label{position:absolute;z-index:1;top:24px;left:25px;font-size:10px;letter-spacing:.2em;color:#a8b6d5}.stage-label strong{display:block;color:#50f5ff;font-size:12px;margin-top:6px}
+.stage-foot{position:absolute;z-index:1;bottom:22px;left:24px;right:24px;display:flex;justify-content:space-between;color:#8190ae;font-size:10px;letter-spacing:.12em;pointer-events:none}
+.hint{position:absolute;right:24px;top:24px;color:#a6b4d0;font-size:10px;z-index:1}
+.panel{border:1px solid #292d4b;border-radius:18px;background:var(--panel);padding:18px;backdrop-filter:blur(18px);align-self:start}
+.panel h2{font-size:12px;letter-spacing:.19em;margin:0 0 15px;color:#eaf4ff}.section{padding:0 0 17px;margin-bottom:16px;border-bottom:1px solid #292d45}.section:last-child{border:0;margin:0;padding:0}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.choice,button{border:1px solid #343958;color:#dfe9ff;background:#111529;border-radius:10px;padding:11px 9px;font-weight:750;font-size:11px;letter-spacing:.08em;cursor:pointer;transition:.2s}.choice.active,button.primary{border-color:var(--cyan);background:linear-gradient(135deg,#12313c,#211b3d);box-shadow:0 0 18px #50f5ff20;color:#fff}
+.choice:hover,button:hover{border-color:var(--cyan)}.control{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;color:#aab6d0;font-size:12px}.toggle{accent-color:#50f5ff;width:17px;height:17px}
+.colorrow{display:flex;gap:9px}.swatch{width:27px;height:27px;border-radius:50%;border:2px solid #ffffff33;cursor:pointer}.swatch.active{outline:2px solid white;outline-offset:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{padding:12px 6px}.wide{width:100%;margin-top:9px}
+.note{font-size:10px;line-height:1.55;color:#7f8ba8;margin-top:12px}
+.loader{position:absolute;inset:0;display:grid;place-items:center;background:#080a17ee;z-index:3;text-align:center}.loader.hide{display:none}.spinner{width:34px;height:34px;border:2px solid #26304b;border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 13px}@keyframes spin{to{transform:rotate(360deg)}}.loadtext{font-size:11px;letter-spacing:.2em;color:var(--cyan)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:12px 18px;border:1px solid #50f5ff66;border-radius:12px;background:#11182b;color:white;font-size:12px;z-index:10;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}
+footer{text-align:center;color:#697590;font-size:10px;letter-spacing:.12em;margin-top:22px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.stage{height:58vh;min-height:410px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h2{grid-column:1/-1}.section{margin:0}.hero{align-items:start;flex-direction:column}}
+@media(max-width:520px){header{height:64px}.status{font-size:8px}.stage{min-height:390px;height:54vh}.panel{display:block}.section{margin-bottom:15px}.hint{display:none}.hero p{font-size:11px}}
+</style></head>
+<body>
+<header><div><div class="brand">AVATAR<b>VERSE</b></div><div class="subbrand">CYBERNETIC IDENTITY LAB</div></div><div class="status">● SYSTEM ONLINE</div></header>
+<main>
+<div class="hero"><div><div class="eyebrow">NEXT-GEN CHARACTER STUDIO / 001</div><h1>Build your other self.</h1><p>Choose your identity. Customize the cybernetic look. Own your avatar.</p></div></div>
+<div class="layout">
+<section class="stage"><div id="view"></div><div class="stage-label">LIVE PREVIEW<strong id="charName">FEMALE // EXPLORER</strong></div><div class="hint">DRAG TO ROTATE · SCROLL TO ZOOM</div><div class="stage-foot"><span>AVATARVERSE ENGINE</span><span>REAL-TIME 3D</span></div><div class="loader" id="loader"><div><div class="spinner"></div><div class="loadtext" id="loadtext">INITIALIZING AVATAR...</div></div></div></section>
+<aside class="panel">
+<h2>CHARACTER CONFIGURATION</h2>
+<div class="section"><div class="eyebrow">01 / IDENTITY</div><div class="switch" style="margin-top:10px"><button class="choice active" id="female">♀ FEMALE</button><button class="choice" id="male">♂ MALE</button></div></div>
+<div class="section"><div class="eyebrow">02 / CYBER MODS</div>
+<label class="control">Neon visor <input class="toggle" type="checkbox" id="visor" checked></label>
+<label class="control">Shoulder armor <input class="toggle" type="checkbox" id="armor" checked></label>
+<label class="control">Energy halo <input class="toggle" type="checkbox" id="halo" checked></label>
+<label class="control">Auto rotate <input class="toggle" type="checkbox" id="rotate" checked></label></div>
+<div class="section"><div class="eyebrow">03 / ENERGY COLOR</div><div class="colorrow" style="margin-top:14px"><button class="swatch active" data-color="#50f5ff" style="background:#50f5ff"></button><button class="swatch" data-color="#c15cff" style="background:#c15cff"></button><button class="swatch" data-color="#ff3c87" style="background:#ff3c87"></button><button class="swatch" data-color="#b5ff4a" style="background:#b5ff4a"></button></div></div>
+<div class="section"><div class="eyebrow">04 / ACTIONS</div><div class="actions" style="margin-top:12px"><button id="reset">↺ RESET VIEW</button><button id="shot" class="primary">▣ EXPORT PNG</button></div><button id="fullscreen" class="wide">⛶ FULLSCREEN VIEW</button><div class="note">Models are loaded locally from this website. These supplied models are static meshes; walking/running animation is not included.</div></div>
+</aside></div>
+<footer>AVATARVERSE © 2026 · CRAFTED FOR THE FUTURE</footer></main><div class="toast" id="toast"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const mount=document.getElementById('view'),loaderEl=document.getElementById('loader'),toastEl=document.getElementById('toast');
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x080a18,5,13);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.05,5.2);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.9,0);controls.enableDamping=true;controls.minDistance=2.5;controls.maxDistance=8;controls.maxPolarAngle=Math.PI*.88;
+scene.add(new THREE.HemisphereLight(0xb8d9ff,0x151126,2));
+const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(2,4,4);scene.add(key);
+const rim=new THREE.PointLight(0x50f5ff,24,8);rim.position.set(-2,2,1);scene.add(rim);
+const purple=new THREE.PointLight(0x9c45ff,22,8);purple.position.set(2,2,-2);scene.add(purple);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshBasicMaterial({color:0x151a37,transparent:true,opacity:.55}));floor.rotation.x=-Math.PI/2;floor.position.y=-.015;scene.add(floor);
+const grid=new THREE.GridHelper(12,40,0x315a83,0x20294b);grid.position.y=-.01;scene.add(grid);
+const avatarRoot=new THREE.Group();scene.add(avatarRoot);let current=null,decor=new THREE.Group();avatarRoot.add(decor);
+let activeColor=new THREE.Color('#50f5ff'),auto=true,modelType='female';
+const gltfLoader=new GLTFLoader();
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');setTimeout(()=>toastEl.classList.remove('show'),2200)}
+function makeDecor(){
+ decor.clear();
+ const glowMat=new THREE.MeshStandardMaterial({color:activeColor,emissive:activeColor,emissiveIntensity:2.2,metalness:.65,roughness:.25});
+ const darkMat=new THREE.MeshStandardMaterial({color:0x111629,metalness:.85,roughness:.28});
+ // A floating energy halo behind the head/upper body
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(.47,.012,8,80),new THREE.MeshBasicMaterial({color:activeColor,transparent:true,opacity:.8}));
+ halo.position.set(0,1.57,-.22);halo.rotation.x=.12;halo.name='halo';decor.add(halo);
+ const halo2=new THREE.Mesh(new THREE.TorusGeometry(.55,.006,6,80),new THREE.MeshBasicMaterial({color:0x9d55ff,transparent:true,opacity:.45}));
+ halo2.position.set(0,1.57,-.24);halo2.rotation.x=.12;halo2.name='halo2';decor.add(halo2);
+ // Futuristic visor strip; positioned across the face region
+ const visor=new THREE.Group();visor.name='visor';
+ const plate=new THREE.Mesh(new THREE.BoxGeometry(.48,.105,.045),darkMat);plate.position.set(0,1.57,.205);visor.add(plate);
+ const slit=new THREE.Mesh(new THREE.BoxGeometry(.39,.018,.012),glowMat);slit.position.set(0,1.57,.232);visor.add(slit);
+ const sideL=new THREE.Mesh(new THREE.BoxGeometry(.06,.15,.055),glowMat);sideL.position.set(-.25,1.56,.19);visor.add(sideL);
+ const sideR=sideL.clone();sideR.position.x=.25;visor.add(sideR);decor.add(visor);
+ // Angular shoulder plates, stylized overlay
+ const armor=new THREE.Group();armor.name='armor';
+ for(const s of [-1,1]){
+  const p=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.19,4,8),darkMat);p.position.set(s*.43,1.22,0);p.rotation.z=s*-.55;armor.add(p);
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.19,.018,.025),glowMat);line.position.set(s*.43,1.3,.12);line.rotation.z=s*-.5;armor.add(line);
+ }
+ decor.add(armor);
+}
+function setMods(){decor.getObjectByName('visor').visible=document.getElementById('visor').checked;decor.getObjectByName('armor').visible=document.getElementById('armor').checked;decor.getObjectByName('halo').visible=document.getElementById('halo').checked;decor.getObjectByName('halo2').visible=document.getElementById('halo').checked}
+function loadModel(type){
+ modelType=type;
+ loaderEl.classList.remove('hide');
+ document.getElementById('loadtext').textContent='LOADING '+type.toUpperCase()+' AVATAR...';
+ document.getElementById('charName').textContent=type.toUpperCase()+' // '+(type==='female'?'EXPLORER':'OPERATIVE');
+
+ // GitHub Pages project site: try /Test/models first, then repository root.
+ const candidates=[
+   new URL('./models/'+type+'.glb', window.location.href).href,
+   new URL('./'+type+'.glb', window.location.href).href
+ ];
+ const tryLoad=(index)=>{
+   if(index>=candidates.length){
+     console.error('All model paths failed:', candidates);
+     document.getElementById('loadtext').textContent='MODEL LOAD FAILED — CHECK GLB FILE';
+     toast('Model not loaded. Check the model file and browser console.');
+     return;
+   }
+   const url=candidates[index];
+   gltfLoader.load(url,g=>{
+     if(current) avatarRoot.remove(current);
+     current=g.scene;
+     current.traverse(o=>{
+       if(o.isMesh){
+         o.castShadow=true; o.receiveShadow=true;
+         if(o.material){
+           o.material=o.material.clone();
+           if('metalness' in o.material) o.material.metalness=Math.max(o.material.metalness||0,.18);
+           if('roughness' in o.material) o.material.roughness=Math.min(o.material.roughness||.8,.72);
+         }
+       }
+     });
+     const box=new THREE.Box3().setFromObject(current);
+     const size=box.getSize(new THREE.Vector3());
+     const center=box.getCenter(new THREE.Vector3());
+     if(!isFinite(size.y)||size.y<=0){
+       console.error('Invalid model dimensions:',size);
+       document.getElementById('loadtext').textContent='MODEL FORMAT ERROR';
+       return;
+     }
+     current.position.x-=center.x;
+     current.position.z-=center.z;
+     current.position.y-=box.min.y;
+     current.scale.setScalar(1.78/size.y);
+     avatarRoot.add(current);
+     decor.position.set(0,0,0);
+     makeDecor(); setMods();
+     controls.target.set(0,.9,0);
+     camera.position.set(0,1.05,5.2);
+     controls.update();
+     loaderEl.classList.add('hide');
+     toast(type.toUpperCase()+' AVATAR READY');
+   },undefined,error=>{
+     console.warn('Could not load:',url,error);
+     tryLoad(index+1);
+   });
+ };
+ tryLoad(0);
+}
+document.getElementById('female').onclick=()=>{document.getElementById('female').classList.add('active');document.getElementById('male').classList.remove('active');loadModel('female')};
+document.getElementById('male').onclick=()=>{document.getElementById('male').classList.add('active');document.getElementById('female').classList.remove('active');loadModel('male')};
+['visor','armor','halo'].forEach(id=>document.getElementById(id).onchange=setMods);
+document.getElementById('rotate').onchange=e=>auto=e.target.checked;
+document.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active');activeColor=new THREE.Color(b.dataset.color);rim.color.copy(activeColor);makeDecor();setMods()});
+document.getElementById('reset').onclick=()=>{camera.position.set(0,1.05,5.2);controls.target.set(0,.9,0);controls.update();if(current)current.rotation.y=0;toast('VIEW RESET')};
+document.getElementById('shot').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='AVATARVERSE-'+modelType+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click();toast('PNG EXPORTED')};
+document.getElementById('fullscreen').onclick=()=>{const el=document.querySelector('.stage');if(el.requestFullscreen)el.requestFullscreen()};
+function resize(){const w=mount.clientWidth,h=mount.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(mount);resize();
+function animate(){requestAnimationFrame(animate);controls.update();if(current&&auto&&!controls._userInteracting)current.rotation.y+=.003;decor.rotation.y=current?current.rotation.y:0;renderer.render(scene,camera)}animate();loadModel('female');
+</script></body></html>
